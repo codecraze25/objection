@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Use **Run sample verification** to open `/verify`, which reads files from [`sample-evidence/`](sample-evidence/) next to `web/`.
 
 ## Deploying to Vercel
 

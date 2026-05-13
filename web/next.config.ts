@@ -1,7 +1,13 @@
+import path from "path";
 import type { NextConfig } from "next";
 
+const monorepoRoot = path.resolve(process.cwd(), "..");
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingRoot: monorepoRoot,
+  outputFileTracingIncludes: {
+    "/verify": ["./sample-evidence/**/*"],
+  },
 };
 
 export default nextConfig;
