@@ -12,6 +12,8 @@ This repository contains the **Objection** prototyping challenge materials and a
 
 The repository root keeps only **project-level** files (for example `README.md`, `.gitignore`) plus the `web/` application folder.
 
+**Full walkthrough:** [How it works & how it was built](docs/HOW_IT_WORKS_AND_WAS_BUILT.md) (architecture, file map, build process, deploy + submission checklist).
+
 ## Local development
 
 ```bash
