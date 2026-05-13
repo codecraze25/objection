@@ -1,6 +1,8 @@
 import Link from "next/link";
 
-import { loadSampleCaseSummary } from "@/lib/sample-evidence/load-sample-case";
+import { getSampleCaseVerification } from "@/lib/sample-evidence/verify-sample-case";
+
+export const dynamic = "force-dynamic";
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -8,14 +10,19 @@ function formatBytes(n: number): string {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function shortenHex(hex: string, head = 14, tail = 10): string {
+  if (hex.length <= head + tail + 1) return hex;
+  return `${hex.slice(0, head)}…${hex.slice(-tail)}`;
+}
+
 export default async function VerifyPage() {
-  const summary = await loadSampleCaseSummary();
+  const { summary, signedManifest } = await getSampleCaseVerification();
 
   return (
     <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-8 px-6 py-12">
       <header className="flex flex-col gap-2">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Sample verification (step 1)
+          Sample verification (step 2 — manifest)
         </p>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           {summary.title}
@@ -49,22 +56,27 @@ export default async function VerifyPage() {
           {summary.items.map((item) => (
             <li
               key={item.id}
-              className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between"
             >
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="font-medium text-zinc-900 dark:text-zinc-100">
                   {item.label}
                 </p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-500">
                   <code>{item.filename}</code> · {item.category}
                 </p>
+                {item.sha256Hex ? (
+                  <p className="mt-1 break-all font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                    SHA-256: {shortenHex(item.sha256Hex, 18, 16)}
+                  </p>
+                ) : null}
                 {item.error ? (
                   <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                     {item.error}
                   </p>
                 ) : null}
               </div>
-              <div className="text-right text-sm">
+              <div className="shrink-0 text-right text-sm">
                 {item.present ? (
                   <span className="text-emerald-600 dark:text-emerald-400">
                     OK
@@ -81,10 +93,77 @@ export default async function VerifyPage() {
         </ul>
       </section>
 
+      {signedManifest ? (
+        <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-zinc-50/80 p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+          <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Canonical manifest & signature
+          </h2>
+          <dl className="grid gap-3 text-sm">
+            <div>
+              <dt className="text-zinc-500 dark:text-zinc-400">
+                Generated at (UTC)
+              </dt>
+              <dd className="font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                {signedManifest.generatedAt}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-zinc-500 dark:text-zinc-400">
+                Manifest SHA-256
+              </dt>
+              <dd className="break-all font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                {signedManifest.manifestSha256Hex}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-zinc-500 dark:text-zinc-400">
+                HMAC-SHA256 (manifest body)
+              </dt>
+              <dd className="break-all font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                {signedManifest.hmacSha256Hex ?? "—"}
+              </dd>
+              {signedManifest.hmacError ? (
+                <p className="mt-1 text-xs text-amber-800 dark:text-amber-200">
+                  {signedManifest.hmacError}
+                </p>
+              ) : null}
+            </div>
+            <div>
+              <dt className="text-zinc-500 dark:text-zinc-400">
+                Certificate fingerprint (prototype)
+              </dt>
+              <dd className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {signedManifest.certificateFingerprint}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-zinc-500 dark:text-zinc-400">
+                Timestamp anchor
+              </dt>
+              <dd className="text-xs text-zinc-700 dark:text-zinc-300">
+                {signedManifest.simulatedTimestampAnchor}
+              </dd>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
+                Production would anchor the manifest hash with a third-party
+                timestamp service or transparency log (for example OpenTimestamps).
+              </p>
+            </div>
+          </dl>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-medium text-zinc-700 dark:text-zinc-300">
+              Show canonical manifest string
+            </summary>
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-md border border-zinc-200 bg-white p-3 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+              {signedManifest.manifestBody}
+            </pre>
+          </details>
+        </section>
+      ) : null}
+
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Next steps will hash each file, build a signed manifest, run the
-        scoring rules, and issue a public certificate. For now this page only
-        confirms the sample package is on disk and readable.
+        Next: rules-based score, then a public certificate page with
+        attribution text. This page refreshes on each load so the manifest time
+        and signature stay current.
       </p>
 
       <Link

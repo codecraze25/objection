@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use **Run sample verification** to open `/verify`, which reads files from [`sample-evidence/`](sample-evidence/) next to `web/`.
+Open [http://localhost:3000](http://localhost:3000). Use **Run sample verification** to open `/verify`, which reads files from [`sample-evidence/`](sample-evidence/) next to `web/`, hashes each file, builds a canonical manifest, and **HMAC-signs** it when `HMAC_SECRET` is set in `web/.env.local`.
 
 ## Deploying to Vercel
 
