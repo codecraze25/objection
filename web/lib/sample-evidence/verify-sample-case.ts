@@ -17,6 +17,7 @@ import type {
   SampleCaseVerificationResult,
   SignedManifestView,
 } from "@/lib/fixtures/types";
+import { scoreEvidencePackage } from "@/lib/verify/rules-score";
 import { getSampleEvidenceRoot } from "@/lib/sample-evidence/root";
 
 const SIMULATED_TIMESTAMP_ANCHOR =
@@ -35,7 +36,15 @@ export async function getSampleCaseVerification(): Promise<SampleCaseVerificatio
         sha256Hex: null,
       }),
     );
+    const assessment = scoreEvidencePackage(
+      emptyItems.map((i) => ({
+        category: i.category,
+        label: i.label,
+        present: i.present,
+      })),
+    );
     return {
+      assessment,
       signedManifest: null,
       summary: {
         caseId: SAMPLE_CASE_ID,
@@ -76,6 +85,14 @@ export async function getSampleCaseVerification(): Promise<SampleCaseVerificatio
     title: SAMPLE_CASE_TITLE,
   };
 
+  const assessment = scoreEvidencePackage(
+    items.map((i) => ({
+      category: i.category,
+      label: i.label,
+      present: i.present,
+    })),
+  );
+
   const generatedAt = new Date().toISOString();
 
   const manifestItems: ManifestItemInput[] = items.map((i) => ({
@@ -103,5 +120,5 @@ export async function getSampleCaseVerification(): Promise<SampleCaseVerificatio
     simulatedTimestampAnchor: SIMULATED_TIMESTAMP_ANCHOR,
   };
 
-  return { signedManifest, summary };
+  return { assessment, signedManifest, summary };
 }

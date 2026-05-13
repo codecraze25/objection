@@ -39,3 +39,6 @@ export const SAMPLE_EVIDENCE_DESCRIPTORS: readonly SampleEvidenceDescriptor[] =
       filename: "vasquez_personal_notes.docx",
     },
   ] as const;
+
+/** URL segment for the public certificate route (`/certificate/sample`). */
+export const SAMPLE_CERTIFICATE_SLUG = "sample" as const;

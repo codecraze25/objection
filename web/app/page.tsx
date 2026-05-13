@@ -30,12 +30,18 @@ export default function Home() {
           . The button below opens a server page that reads those files from
           disk and lists what it found.
         </p>
-        <div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             href="/verify"
             className="inline-flex h-11 items-center justify-center rounded-lg bg-zinc-900 px-5 text-sm font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
           >
             Run sample verification
+          </Link>
+          <Link
+            href="/certificate/sample"
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 text-sm font-medium text-zinc-900 transition hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            View sample certificate
           </Link>
         </div>
       </section>

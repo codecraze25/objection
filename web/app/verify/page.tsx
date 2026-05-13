@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { SAMPLE_CERTIFICATE_SLUG } from "@/lib/fixtures/sample-case";
 import { getSampleCaseVerification } from "@/lib/sample-evidence/verify-sample-case";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +16,23 @@ function shortenHex(hex: string, head = 14, tail = 10): string {
   return `${hex.slice(0, head)}…${hex.slice(-tail)}`;
 }
 
+function bandPanelClass(band: "high" | "medium" | "low"): string {
+  if (band === "high")
+    return "border-emerald-200 bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-950/30";
+  if (band === "medium")
+    return "border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/30";
+  return "border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/50";
+}
+
 export default async function VerifyPage() {
-  const { summary, signedManifest } = await getSampleCaseVerification();
+  const { summary, signedManifest, assessment } =
+    await getSampleCaseVerification();
 
   return (
     <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-8 px-6 py-12">
       <header className="flex flex-col gap-2">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Sample verification (step 2 — manifest)
+          Sample verification (hashes, manifest, rules)
         </p>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           {summary.title}
@@ -93,6 +103,85 @@ export default async function VerifyPage() {
         </ul>
       </section>
 
+      <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950/40">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Rules-based score
+          </h2>
+          <Link
+            href={`/certificate/${SAMPLE_CERTIFICATE_SLUG}`}
+            className="text-sm font-medium text-zinc-700 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50"
+          >
+            Open public certificate
+          </Link>
+        </div>
+        <div
+          className={`rounded-lg border px-4 py-3 ${bandPanelClass(assessment.band)}`}
+        >
+          <p className="text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+            {assessment.score}
+            <span className="ml-2 text-base font-normal text-zinc-600 dark:text-zinc-400">
+              / 100 · {assessment.bandLabel}
+            </span>
+          </p>
+          <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+            +25 intake · +25 email · +20 comparison memo · +15 audio · +15
+            personal notes · −10 per missing category (capped 0–100).
+          </p>
+        </div>
+        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
+          {assessment.breakdown.map((row) => (
+            <li
+              key={row.category}
+              className="flex justify-between gap-4 px-3 py-2 text-zinc-800 dark:text-zinc-200"
+            >
+              <span>{row.label}</span>
+              <span
+                className={
+                  row.points < 0
+                    ? "font-medium text-red-600 dark:text-red-400"
+                    : "font-medium text-emerald-700 dark:text-emerald-400"
+                }
+              >
+                {row.points > 0 ? `+${row.points}` : row.points}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-3 text-xs text-zinc-600 dark:text-zinc-400 sm:grid-cols-3">
+          <div>
+            <p className="font-medium text-zinc-800 dark:text-zinc-200">
+              Consistency
+            </p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {assessment.dimensions.consistency.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="font-medium text-zinc-800 dark:text-zinc-200">
+              Corroboration
+            </p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {assessment.dimensions.corroboration.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="font-medium text-zinc-800 dark:text-zinc-200">
+              Plausibility
+            </p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {assessment.dimensions.plausibility.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {signedManifest ? (
         <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-zinc-50/80 p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
           <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
@@ -161,9 +250,8 @@ export default async function VerifyPage() {
       ) : null}
 
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Next: rules-based score, then a public certificate page with
-        attribution text. This page refreshes on each load so the manifest time
-        and signature stay current.
+        Use the public certificate link for editors: it omits raw evidence and
+        includes copy-ready attribution language.
       </p>
 
       <Link

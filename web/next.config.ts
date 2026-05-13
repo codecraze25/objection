@@ -6,6 +6,7 @@ const monorepoRoot = path.resolve(process.cwd(), "..");
 const nextConfig: NextConfig = {
   outputFileTracingRoot: monorepoRoot,
   outputFileTracingIncludes: {
+    "/certificate/[caseId]": ["./sample-evidence/**/*"],
     "/verify": ["./sample-evidence/**/*"],
   },
 };

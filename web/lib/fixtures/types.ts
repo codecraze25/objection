@@ -1,11 +1,7 @@
-/** Evidence categories used by the rules rubric (intake, email, memo, audio, notes). */
-export type EvidenceCategory =
-  | "intake_notes"
-  | "email_chain"
-  | "data_comparison_memo"
-  | "witness_audio"
-  | "personal_notes";
+import type { EvidenceCategory } from "@/lib/fixtures/evidence-category";
+import type { RulesAssessment } from "@/lib/verify/rules-score";
 
+export type { EvidenceCategory };
 export type SampleEvidenceDescriptor = {
   id: string;
   category: EvidenceCategory;
@@ -42,4 +38,5 @@ export type SignedManifestView = {
 export type SampleCaseVerificationResult = {
   summary: SampleCaseLoadResult;
   signedManifest: SignedManifestView | null;
+  assessment: RulesAssessment;
 };
