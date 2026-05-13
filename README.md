@@ -4,8 +4,13 @@ This repository contains the **Objection** prototyping challenge materials and a
 
 ## Repository layout
 
-- **`web/`** — Next.js 16 (App Router), TypeScript, Tailwind CSS. Run the app from this directory.
-- **Repository root** — Challenge brief (PDF), journalist intake notes, and sample evidence files referenced by the prototype.
+| Location | Contents |
+|----------|----------|
+| [`web/`](web/) | Next.js 16 (App Router), TypeScript, Tailwind CSS — **run and deploy this app** (Vercel root directory = `web`). |
+| [`docs/`](docs/) | Challenge brief and other reference documents. |
+| [`sample-evidence/`](sample-evidence/) | Sample evidence files for the scenario (PDF, DOCX, TXT, MP3). |
+
+The repository root keeps only **project-level** files (for example `README.md`, `.gitignore`) plus the `web/` application folder.
 
 ## Local development
 
